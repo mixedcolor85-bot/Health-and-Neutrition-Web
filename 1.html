@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>麗奥의 인터랙티브 데모</title>
+  <style>
+    :root {
+      --gradient-start: #ff6ec4;
+      --gradient-end: #7873f5;
+      --bg-default: #111;
+      --bg-hover: #222;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: url('https://picsum.photos/1920/1080?blur=1') no-repeat center center fixed;
+      background-size: cover;
+      scroll-snap-type: y mandatory;
+      overflow-y: scroll;
+    }
+
+    header {
+      padding: 60px 20px;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(8px);
+      color: white;
+    }
+
+    header h1 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      margin-bottom: 10px;
+    }
+
+    header p {
+      font-size: 1.2em;
+      color: #ccc;
+    }
+
+    .section {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      scroll-snap-align: start;
+      opacity: 0;
+      transform: translateY(40px);
+      transition: all 0.8s ease-out, background 0.5s ease;
+      background-color: rgba(0, 0, 0, 0.4);
+      position: relative;
+    }
+
+    .section.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .section:hover {
+      background-color: rgba(0, 0, 0, 0.6);
+    }
+
+    .gradient-text {
+      font-size: clamp(2rem, 6vw, 4rem);
+      font-weight: bold;
+      text-align: center;
+      background-image: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      z-index: 1;
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    .blur-box {
+      position: relative;
+      width: 80%;
+      max-width: 500px;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      color: #fff;
+      text-align: center;
+      z-index: 2;
+      font-size: 1.1em;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .section {
+        transition: none;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>麗奥의 인터랙티브 데모</h1>
+    <p>스크롤 애니메이션, 그라디언트 텍스트, 블러 박스, 배경 효과까지 모두 적용된 예제입니다.</p>
+  </header>
+
+  <div class="section">
+    <div class="gradient-text">환영합니다, 麗奥!</div>
+    <div class="blur-box">이곳은 블러 박스입니다. 배경이 흐려지고 텍스트가 강조됩니다.</div>
+  </div>
+
+  <div class="section">
+    <div class="gradient-text">스크롤로 등장하는 텍스트</div>
+    <div class="blur-box">스크롤 시 부드럽게 등장하며, 배경과 분리된 느낌을 줍니다.</div>
+  </div>
+
+  <div class="section">
+    <div class="gradient-text">그라디언트 색상으로 스타일링</div>
+    <div class="blur-box">텍스트는 그라디언트로, 박스는 블러로 시각적 포인트를 줍니다.</div>
+  </div>
+
+  <div class="section">
+    <div class="gradient-text">블러와 배경 호버 효과</div>
+    <div class="blur-box">마우스를 올리면 배경이 어두워지고 블러 박스가 더 돋보입니다.</div>
+  </div>
+
+  <script>
+    const sections = document.querySelectorAll('.section');
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('active');
+        }
+      });
+    }, { threshold: 0.3 });
+
+    sections.forEach(section => {
+      observer.observe(section);
+    });
+  </script>
+
+</body>
+</html>

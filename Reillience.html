@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resilience / 회복력</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { font-family: sans-serif; }
+  .card { 
+    border-radius: 1rem;
+    padding: 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+    position: relative;
+  }
+  .card:hover { transform: scale(1.05); }
+  .tooltip {
+    position: absolute;
+    background: rgba(0,0,0,0.85);
+    color: white;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    font-size: 0.9rem;
+    max-width: 350px;
+    z-index: 50;
+    display: none;
+    line-height: 1.4;
+  }
+  #bgCanvas { position: fixed; top:0; left:0; width:100%; height:100%; z-index:-1; }
+</style>
+</head>
+<body class="bg-gray-100 flex flex-col items-center p-8 gap-8 relative">
+
+<canvas id="bgCanvas"></canvas>
+<div id="tooltip" class="tooltip"></div>
+
+<!-- 글라스 UI 배너 -->
+<div class="w-full flex flex-col md:flex-row justify-center gap-8 mb-12">
+  <!-- Nutrition 배너 -->
+  <a href="Nutrition.html" class="flex-1 text-center py-8 px-12 rounded-3xl
+        bg-white/20 backdrop-blur-md shadow-lg text-transparent
+        bg-clip-text bg-gradient-to-r from-yellow-400 via-orange-400 to-red-400
+        text-4xl font-extrabold transition-transform hover:scale-105">
+    Nutrition / 營養
+  </a>
+
+  <!-- Resilience 배너 -->
+  <a href="Reillience.html" class="flex-1 text-center py-8 px-12 rounded-3xl
+        bg-white/20 backdrop-blur-md shadow-lg text-transparent
+        bg-clip-text bg-gradient-to-r from-blue-400 via-teal-400 to-green-400
+        text-4xl font-extrabold transition-transform hover:scale-105">
+    Resilience / 回復力
+  </a>
+
+  <!-- System Thinking 배너 -->
+  <a href="SystemThink.html" class="flex-1 text-center py-8 px-12 rounded-3xl
+        bg-white/20 backdrop-blur-md shadow-lg text-transparent
+        bg-clip-text bg-gradient-to-r from-purple-400 via-pink-400 to-red-400
+        text-4xl font-extrabold transition-transform hover:scale-105">
+    System Thinking / 系統思考
+  </a>
+</div>
+
+<script>
+const resilienceCards = [
+  { english:"Core Resilience", hanja:"核心回復力",
+    desc:"개인의 기본 회복 능력, 스트레스 대응 능력 강화",
+    activities:["상황: 수면 부족, 장기간 스트레스, 피로 누적", "대응: 충분한 수면, 규칙적 생활, 명상, 호흡"], color:"from-blue-400 via-blue-500 to-blue-600" },
+  { english:"Emotional/Psychological Resilience", hanja:"心理/感情回復力",
+    desc:"감정 조절, 스트레스 관리, 마음 균형 유지",
+    activities:["상황: 누군가의 공격적 언행, 돌발적 감정 변화", "대응: 감정일기 작성, 상담, 자기 돌봄, 마음 챙김"], color:"from-green-400 via-green-500 to-green-600" },
+  { english:"Mental Resilience", hanja:"精神回復力",
+    desc:"사고, 집중, 마음가짐 회복력 강화",
+    activities:["상황: 업무/학습 압박, 목표 미달성, 불확실 상황", "대응: 독서, 목표 재설정, 문제 해결, 명상"], color:"from-purple-400 via-purple-500 to-purple-600" },
+  { english:"Cognitive Resilience", hanja:"認知回復力",
+    desc:"정보 처리, 판단력, 학습 능력 유지",
+    activities:["상황: 집중력 저하, 정보 과부하, 판단 혼란", "대응: 퍼즐, 뇌 훈련, 학습 활동, 메모 정리"], color:"from-yellow-400 via-yellow-500 to-yellow-600" },
+  { english:"Physical/Active Resilience", hanja:"活動回復力",
+    desc:"체력과 운동을 통한 회복",
+    activities:["상황: 신체 피로, 운동 부족, 체력 저하", "대응: 운동, 요가, 산책, 근력 훈련"], color:"from-red-400 via-red-500 to-red-600" },
+  { english:"Release & Detox", hanja:"發散/解毒/排解",
+    desc:"스트레스, 감정, 신체적 긴장 해소",
+    activities:["상황: 분노, 불안, 스트레스 축적", "대응: 예술 활동, 운동, 호흡법, 사우나, 취미"], color:"from-pink-400 via-pink-500 to-pink-600" },
+  { english:"Mindset", hanja:"心態",
+    desc:"사고방식과 태도 조절, 회복력 강화",
+    activities:["상황: 실패 경험, 반복적 좌절, 자기비난", "대응: 긍정적 목표 설정, 자기대화, 명상"], color:"from-blue-300 via-blue-400 to-blue-500" },
+  { english:"Positive Language", hanja:"正向語言",
+    desc:"자기 표현과 대화에서 긍정적 언어 사용",
+    activities:["상황: 부정적 언어 노출, 비난, 자기비하", "대응: 감사일기 작성, 칭찬, 자기 격려"], color:"from-green-300 via-green-400 to-green-500" }
+];
+
+const tooltip = document.getElementById("tooltip");
+
+// 카드 생성
+resilienceCards.forEach(r => {
+  const card = document.createElement("div");
+  card.className = "card w-80 h-72 md:w-96 md:h-80 shadow-2xl";
+  card.innerHTML = `
+    <div class="rounded-2xl bg-gradient-to-r ${r.color} text-white flex flex-col justify-center items-center p-6">
+      <h2 class="text-3xl font-bold mb-2">${r.english}</h2>
+      <p class="text-sm italic">${r.hanja}</p>
+    </div>
+  `;
+
+  card.addEventListener("click", (e) => {
+    tooltip.innerHTML = `<strong>${r.english}</strong><br>${r.desc}<br><em>사례/대응:</em><br>${r.activities.join("<br>")}`;
+    tooltip.style.left = e.pageX + "px";
+    tooltip.style.top = e.pageY + "px";
+    tooltip.style.display = "block";
+  });
+
+  document.body.appendChild(card);
+});
+
+// 카드 외부 클릭 시 툴팁 닫기
+document.body.addEventListener("click", (e) => {
+  if(!e.target.closest(".card")) tooltip.style.display="none";
+});
+
+// ===== 동적 배경 =====
+const canvas = document.getElementById('bgCanvas');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const icons = ["🌿","🌞","💧","🍃","🪵","🌸","☀️"];
+const particles = [];
+for(let i=0;i<50;i++){
+  particles.push({
+    x: Math.random()*canvas.width,
+    y: Math.random()*canvas.height,
+    dx: -0.5 + Math.random(),
+    dy: -0.5 + Math.random(),
+    icon: icons[Math.floor(Math.random()*icons.length)],
+    size: 20 + Math.random()*20
+  });
+}
+
+function animate() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach(p=>{
+    ctx.font = `${p.size}px Arial`;
+    ctx.fillText(p.icon,p.x,p.y);
+    p.x += p.dx;
+    p.y += p.dy;
+    if(p.x<0||p.x>canvas.width) p.dx*=-1;
+    if(p.y<0||p.y>canvas.height) p.dy*=-1;
+  });
+  requestAnimationFrame(animate);
+}
+animate();
+
+window.addEventListener('resize',()=>{
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+</script>
+</body>
+</html>

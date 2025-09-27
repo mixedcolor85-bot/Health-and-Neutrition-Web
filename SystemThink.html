@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>통합 헬스 & 시스템 홈페이지</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+body { font-family:sans-serif; scroll-behavior:smooth; }
+nav { position:fixed; top:0; left:0; width:100%; background:rgba(255,255,255,0.9); z-index:1000; box-shadow:0 2px 5px rgba(0,0,0,0.2); }
+nav ul { display:flex; justify-content:center; gap:2rem; padding:1rem; margin:0; list-style:none; }
+nav li { cursor:pointer; font-weight:bold; color:#1f2937; transition:0.3s; }
+nav li:hover { color:#3b82f6; }
+
+section {
+  padding:6rem 2rem; min-height:100vh;
+  backdrop-filter: blur(15px);
+  background: rgba(255,255,255,0.15);
+  border-radius: 1.5rem;
+  margin:2rem auto;
+  max-width:1200px;
+  box-shadow:0 8px 32px rgba(0,0,0,0.1);
+}
+
+.section-title { font-size:2rem; font-weight:bold; margin-bottom:2rem; text-align:center; }
+
+.card { perspective:1200px; width:20rem; height:18rem; cursor:pointer; }
+.card-inner { position:relative; width:100%; height:100%; text-align:center; transition: transform 0.6s; transform-style: preserve-3d; }
+.card:hover .card-inner { transform: rotateY(180deg) scale(1.05); }
+
+.card-front, .card-back {
+  position:absolute; width:100%; height:100%;
+  backface-visibility:hidden; border-radius:1rem;
+  display:flex; justify-content:center; align-items:center;
+  text-align:center; padding:1rem; color:white; font-weight:bold;
+}
+.card-back { transform:rotateY(180deg); }
+
+#bgCanvas { position:fixed; top:0; left:0; width:100%; height:100%; z-index:-1; }
+
+.tooltip { position:absolute; background:rgba(0,0,0,0.85); color:white; padding:1rem; border-radius:0.5rem; font-size:0.9rem; max-width:350px; z-index:50; display:none; line-height:1.4; }
+</style>
+</head>
+<body>
+
+<nav>
+  <ul>
+    <li onclick="document.getElementById('nutrition').scrollIntoView();">Nutrition</li>
+    <li onclick="document.getElementById('resilience').scrollIntoView();">Resilience</li>
+    <li onclick="document.getElementById('system').scrollIntoView();">System Thinking</li>
+  </ul>
+</nav>
+
+<canvas id="bgCanvas"></canvas>
+<div id="tooltip" class="tooltip"></div>
+
+<section id="nutrition">
+  <div class="section-title">Nutrition / 營養</div>
+  <div id="nutritionCards" class="flex flex-wrap justify-center gap-8"></div>
+</section>
+
+<section id="resilience">
+  <div class="section-title">Resilience / 回復力</div>
+  <div id="resilienceCards" class="flex flex-wrap justify-center gap-8"></div>
+</section>
+
+<section id="system">
+  <div class="section-title">System Thinking / 系統思考</div>
+  <div id="systemCards" class="flex flex-wrap justify-center gap-8"></div>
+</section>
+
+<script>
+// ===== 동적 배경 =====
+const canvas = document.getElementById('bgCanvas');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+const icons = ["🥕","🥦","🫐","🍎","🍌","💧","🌿"];
+const particles = [];
+for(let i=0;i<50;i++){
+  particles.push({x:Math.random()*canvas.width, y:Math.random()*canvas.height, dx:-0.5+Math.random(), dy:-0.5+Math.random(), icon:icons[Math.floor(Math.random()*icons.length)], size:20+Math.random()*20});
+}
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach(p=>{
+    ctx.font = `${p.size}px Arial`;
+    ctx.fillText(p.icon,p.x,p.y);
+    p.x += p.dx; p.y += p.dy;
+    if(p.x<0||p.x>canvas.width) p.dx*=-1;
+    if(p.y<0||p.y>canvas.height) p.dy*=-1;
+  });
+  requestAnimationFrame(animate);
+}
+animate();
+window.addEventListener('resize',()=>{canvas.width=window.innerWidth; canvas.height=window.innerHeight;});
+
+// ===== 카드 생성 =====
+const tooltip = document.getElementById("tooltip");
+function createCard(container, title, hanja, desc, activities, color){
+  const card = document.createElement("div");
+  card.className = "card";
+  card.innerHTML = `
+    <div class="card-inner">
+      <div class="card-front bg-gradient-to-r ${color} flex flex-col justify-center items-center p-4">
+        <h2 class="text-2xl font-bold">${title}</h2>
+        <small>${hanja}</small>
+      </div>
+      <div class="card-back bg-gradient-to-r ${color} flex flex-col justify-center items-center p-4 text-sm">
+        ${desc}<br><em>${activities.join("<br>")}</em>
+      </div>
+    </div>
+  `;
+  card.addEventListener("click",(e)=>{
+    tooltip.innerHTML = `<strong>${title}</strong><br>${desc}<br><em>활동/대응:</em><br>${activities.join("<br>")}`;
+    tooltip.style.left = e.pageX + "px";
+    tooltip.style.top = e.pageY + "px";
+    tooltip.style.display = "block";
+  });
+  container.appendChild(card);
+}
+
+// ===== 데이터 예시 =====
+const nutritionData = [
+  {title:"Carbohydrates", hanja:"碳水化合物", desc:"주요 에너지원", activities:["밥, 빵, 감자, 과일"], color:"from-yellow-400 via-yellow-500 to-yellow-600"},
+  {title:"Protein", hanja:"蛋白質", desc:"세포와 조직 구성", activities:["고기, 달걀, 두부, 생선"], color:"from-blue-400 via-blue-500 to-blue-600"},
+  {title:"Fat", hanja:"脂肪", desc:"에너지 저장 및 세포막 구성", activities:["견과류, 올리브유, 아보카도, 버터"], color:"from-red-400 via-red-500 to-red-600"}
+];
+nutritionData.forEach(n=>createCard(document.getElementById("nutritionCards"), n.title, n.hanja, n.desc, n.activities, n.color));
+
+const resilienceData = [
+  {title:"Core Resilience", hanja:"核心回復力", desc:"기본 회복 능력", activities:["수면, 명상, 규칙적 생활"], color:"from-blue-400 via-blue-500 to-blue-600"},
+  {title:"Emotional Resilience", hanja:"心理回復力", desc:"감정 조절 및 스트레스 관리", activities:["감정일기, 상담, 마음챙김"], color:"from-green-400 via-green-500 to-green-600"},
+  {title:"Neurological Health", hanja:"神經系健康", desc:"신경계 회복", activities:["수면, 운동, 영양, 뇌 자극 활동"], color:"from-teal-400 via-teal-500 to-teal-600"},
+  {title:"Improvement & Focus", hanja:"改善與專注", desc:"개선 필요 영역 집중", activities:["목표 재설정, 핵심 영역 집중"], color:"from-orange-400 via-orange-500 to-orange-600"}
+];
+resilienceData.forEach(r=>createCard(document.getElementById("resilienceCards"), r.title, r.hanja, r.desc, r.activities, r.color));
+
+const systemData = [
+  {title:"System Thinking", hanja:"系統思考", desc:"전체 시스템 분석 및 최적화", activities:["효율성 개선, 위험 관리, 균형 유지"], color:"from-purple-400 via-purple-500 to-purple-600"},
+  {title:"Core Engine", hanja:"核心機能", desc:"핵심 기능 및 프로세스", activities:["프로세스 개선, 효율적 운용"], color:"from-red-400 via-red-500 to-red-600"}
+];
+systemData.forEach(s=>createCard(document.getElementById("systemCards"), s.title, s.hanja, s.desc, s.activities, s.color));
+
+// 툴팁 닫기
+document.body.addEventListener("click",(e)=>{if(!e.target.closest(".card")) tooltip.style.display="none";});
+</script>
+</body>
+</html>

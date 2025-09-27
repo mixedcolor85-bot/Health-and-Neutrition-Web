@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>WebGPU 스타일 데모</title>
+  <style>
+    :root {
+      --gradient-start: #00c9ff;
+      --gradient-end: #92fe9d;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      scroll-snap-type: y mandatory;
+      overflow-y: scroll;
+      perspective: 1000px;
+      background: radial-gradient(circle at center, #0f0f0f, #000);
+      position: relative;
+    }
+
+    /* GPU 스타일 배경 애니메이션 */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: linear-gradient(120deg, #00c9ff, #ff6ec4, #7873f5);
+      background-size: 300% 300%;
+      animation: gpuFlow 20s ease infinite;
+      opacity: 0.08;
+      z-index: -1;
+    }
+
+    @keyframes gpuFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    header {
+      padding: 60px 20px;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(8px);
+      color: white;
+    }
+
+    header h1 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      margin-bottom: 10px;
+    }
+
+    header p {
+      font-size: 1.2em;
+      color: #ccc;
+    }
+
+    .section {
+      height: 100vh;
+      scroll-snap-align: start;
+      opacity: 0;
+      transform: translateY(40px);
+      transition: all 0.8s ease-out;
+      background-color: rgba(255, 255, 255, 0.02);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      position: relative;
+      transform-style: preserve-3d;
+    }
+
+    .section.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .gradient-text {
+      font-size: clamp(2rem, 6vw, 4rem);
+      font-weight: bold;
+      text-align: center;
+      background-image: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+      z-index: 1;
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    .gpu-card {
+      width: 300px;
+      height: 200px;
+      background: linear-gradient(135deg, #1f1f1f, #2a2a2a);
+      border-radius: 16px;
+      box-shadow: 0 0 30px rgba(0, 255, 255, 0.2);
+      backdrop-filter: blur(10px);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2em;
+      transform-style: preserve-3d;
+      transition: transform 0.6s ease;
+    }
+
+    .gpu-card:hover {
+      transform: rotateY(20deg) scale(1.05);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .section {
+        transition: none;
+        transform: none;
+      }
+
+      .gpu-card {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>WebGPU 스타일 데모</h1>
+    <p>GPU 렌더링 느낌의 배경과 입체 카드, 그라디언트 텍스트를 함께 구현했습니다.</p>
+  </header>
+
+  <div class="section">
+    <div class="gradient-text">환영합니다, 麗奥!</div>
+    <div class="gpu-card">입체 카드 Hover</div>
+  </div>
+
+  <div class="section">
+    <div class="gradient-text">스크롤로 등장하는 텍스트</div>
+    <div class="gpu-card">WebGPU 스타일 카드</div>
+  </div>
+
+  <div class="section">
+    <div class="gradient-text">3D Transform 효과</div>
+    <div class="gpu-card">rotateY + perspective</div>
+  </div>
+
+  <script>
+    const sections = document.querySelectorAll('.section');
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('active');
+        }
+      });
+    }, { threshold: 0.3 });
+
+    sections.forEach(section => {
+      observer.observe(section);
+    });
+  </script>
+
+</body>
+</html>
